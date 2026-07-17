@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Countdown</title>
+<style>
+  :root{
+    --sky-a:#ff9e5e;
+    --sky-b:#ffd873;
+    --alps:#5b7c93;
+    --sun:#ffc93c;
+    --trabant:#f2b705;
+    --coral:#e8613c;
+    --paper:#fff7e6;
+    --ink:#2a2118;
+    --road:#33302c;
+    --stars-opacity:0;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --sky-a:#241b3d;
+      --sky-b:#4a2f55;
+      --alps:#35455c;
+      --paper:#2b2118;
+      --ink:#fff3dc;
+      --stars-opacity:1;
+    }
+  }
+  :root[data-theme="dark"]{
+    --sky-a:#241b3d; --sky-b:#4a2f55; --alps:#35455c; --paper:#2b2118; --ink:#fff3dc; --stars-opacity:1;
+  }
+  :root[data-theme="light"]{
+    --sky-a:#ff9e5e; --sky-b:#ffd873; --alps:#5b7c93; --paper:#fff7e6; --ink:#2a2118; --stars-opacity:0;
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; min-height:100%; overflow-x:hidden; }
+  body{
+    font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);
+  }
+
+  .scene{
+    position:relative;
+    min-height:100vh;
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:2rem 1rem;
+  }
+  .sky{
+    position:absolute; inset:0;
+    background:linear-gradient(180deg, var(--sky-a) 0%, var(--sky-b) 70%);
+    transition:background 1s;
+  }
+  .stars{
+    position:absolute; inset:0;
+    opacity:var(--stars-opacity);
+    transition:opacity 1s;
+    background-image:
+      radial-gradient(1.5px 1.5px at 8% 15%, #fff, transparent),
+      radial-gradient(1px 1px at 22% 8%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 35% 22%, #fff, transparent),
+      radial-gradient(1px 1px at 48% 6%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 62% 18%, #fff, transparent),
+      radial-gradient(1px 1px at 75% 9%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 88% 20%, #fff, transparent),
+      radial-gradient(1px 1px at 95% 12%, #fff, transparent),
+      radial-gradient(1px 1px at 15% 30%, #fff, transparent),
+      radial-gradient(1px 1px at 68% 30%, #fff, transparent);
+  }
+  .sun{
+    position:absolute; top:9%; right:13%;
+    width:min(80px,14vw); height:min(80px,14vw);
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, #fff8dc, var(--sun) 60%, transparent 100%);
+    box-shadow:0 0 40px 10px rgba(255,201,60,.45);
+  }
+  .cloud{
+    position:absolute;
+    width:90px; height:28px;
+    background:rgba(255,255,255,.75);
+    border-radius:50px;
+    animation:drift linear infinite;
+  }
+  .cloud::before,.cloud::after{
+    content:''; position:absolute; background:inherit; border-radius:50%;
+  }
+  .cloud::before{ width:46px; height:46px; top:-18px; left:8px; }
+  .cloud::after{ width:36px; height:36px; top:-12px; left:42px; }
+  .c1{ top:18%; left:-15%; animation-duration:46s; }
+  .c2{ top:30%; left:-40%; animation-duration:60s; animation-delay:-10s; transform:scale(.7); }
+  .c3{ top:10%; left:-70%; animation-duration:70s; animation-delay:-30s; transform:scale(.55); }
+  @keyframes drift{ to{ transform:translateX(160vw); } }
+
+  .mountains{ position:absolute; left:0; right:0; background:var(--alps); }
+  .mountains.far{
+    bottom:78px; height:24vh; opacity:.5;
+    clip-path:polygon(0% 100%,8% 55%,18% 80%,30% 40%,42% 75%,55% 30%,68% 70%,80% 45%,92% 78%,100% 100%);
+  }
+  .mountains.near{
+    bottom:60px; height:18vh; opacity:.85;
+    clip-path:polygon(0% 100%,10% 60%,22% 85%,35% 50%,48% 82%,62% 45%,75% 78%,88% 55%,100% 85%,100% 100%);
+  }
+
+  .road{ position:absolute; left:0; right:0; bottom:0; height:56px; background:var(--road); }
+  .road::before{
+    content:''; position:absolute; top:50%; left:0; right:0; height:4px;
+    background:repeating-linear-gradient(90deg, var(--sun) 0 24px, transparent 24px 48px);
+    transform:translateY(-50%); opacity:.85;
+  }
+
+  .plane-fly{ position:absolute; top:14%; left:0; width:100%; animation:fly 20s ease-in-out infinite; }
+  .plane-bob{ display:inline-block; animation:bob 3s ease-in-out infinite; }
+  @keyframes fly{
+    0%{ transform:translateX(-20vw) rotate(-3deg); }
+    50%{ transform:translateX(60vw) rotate(2deg); }
+    100%{ transform:translateX(125vw) rotate(-3deg); }
+  }
+  @keyframes bob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-10px); } }
+
+  .car-drive{ position:absolute; bottom:6px; left:0; width:100%; animation:drive 11s linear infinite; }
+  .car-bounce{ display:inline-block; animation:bounce .35s ease-in-out infinite; }
+  @keyframes drive{ 0%{ transform:translateX(-15vw); } 100%{ transform:translateX(118vw); } }
+  @keyframes bounce{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-2px); } }
+
+  @media (prefers-reduced-motion: reduce){
+    .plane-fly, .plane-bob, .car-drive, .car-bounce, .cloud{ animation:none !important; }
+  }
+
+  main.card-frame{
+    position:relative; z-index:5;
+    padding:6px;
+    border-radius:22px;
+    background:repeating-linear-gradient(45deg, var(--coral) 0 8px, var(--paper) 8px 16px, var(--alps) 16px 24px, var(--paper) 24px 32px);
+    box-shadow:0 20px 45px rgba(0,0,0,.28);
+    transform:rotate(-1deg);
+    max-width:min(560px,92vw);
+  }
+  .card{
+    background:var(--paper);
+    border-radius:18px;
+    padding:clamp(1.25rem,4vw,2.25rem) clamp(1.25rem,5vw,2.5rem);
+    text-align:center;
+  }
+  .eyebrow{
+    margin:0 0 .35rem;
+    font-size:.72rem;
+    font-weight:700;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--coral);
+  }
+  h1{
+    margin:0 0 1.1rem;
+    font-size:clamp(1.5rem,5vw,2.3rem);
+    font-weight:800;
+    letter-spacing:.01em;
+    text-wrap:balance;
+  }
+  .board{
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+  }
+  .unit{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:.4rem;
+    padding:0 clamp(.45rem,2vw,1.05rem);
+  }
+  .unit + .unit{ border-left:1px dashed rgba(120,100,70,.35); }
+  .tiles{ display:flex; gap:.2rem; }
+  .tile{
+    position:relative;
+    width:clamp(1.5rem,5.2vw,2.5rem);
+    height:clamp(2.2rem,7vw,3.4rem);
+    perspective:300px;
+  }
+  .tile-inner{
+    position:absolute; inset:0;
+    transform-style:preserve-3d;
+    transition:transform .5s cubic-bezier(.4,0,.2,1);
+    border-radius:6px;
+  }
+  .tile.flip .tile-inner{ transform:rotateX(-180deg); }
+  .tile-inner::after{
+    content:''; position:absolute; left:0; right:0; top:50%; height:2px;
+    background:rgba(0,0,0,.35); transform:translateY(-50%); z-index:3; pointer-events:none;
+  }
+  .face{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    backface-visibility:hidden;
+    border-radius:6px;
+    background:var(--ink); color:var(--paper);
+    font-family:"SF Mono","JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+    font-weight:700;
+    font-size:clamp(1.1rem,4vw,1.7rem);
+    font-variant-numeric:tabular-nums;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.25);
+  }
+  .face.back{ transform:rotateX(180deg); }
+  .label{
+    font-size:.62rem;
+    font-weight:600;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    opacity:.7;
+  }
+  .status{
+    margin:1.15rem 0 .35rem;
+    font-weight:700;
+    font-size:clamp(.95rem,3vw,1.1rem);
+  }
+  .caption{
+    margin:0;
+    font-size:.8rem;
+    opacity:.75;
+  }
+  .done{
+    margin-top:.9rem;
+    font-size:clamp(1.4rem,5vw,2rem);
+    font-weight:800;
+    color:var(--coral);
+  }
+  .done[hidden]{ display:none; }
+
+  canvas.confetti{
+    position:fixed; inset:0; z-index:50; pointer-events:none;
+  }
+  canvas.confetti[hidden]{ display:none; }
+</style>
+</head>
+<body>
+  <div class="scene">
+    <div class="sky"></div>
+    <div class="stars" aria-hidden="true"></div>
+    <div class="sun" aria-hidden="true"></div>
+
+    <span class="cloud c1" aria-hidden="true"></span>
+    <span class="cloud c2" aria-hidden="true"></span>
+    <span class="cloud c3" aria-hidden="true"></span>
+
+    <div class="mountains far" aria-hidden="true"></div>
+    <div class="mountains near" aria-hidden="true"></div>
+
+    <div class="plane-fly" aria-hidden="true">
+      <span class="plane-bob">
+        <svg viewBox="0 0 120 46" width="92" height="36">
+          <ellipse cx="55" cy="24" rx="44" ry="7" fill="#ffffff" stroke="#c9d3dc" stroke-width="1"/>
+          <rect x="14" y="22.5" width="82" height="3" fill="var(--coral)" opacity=".85"/>
+          <polygon points="14,24 24,7 31,24" fill="#ffffff" stroke="#c9d3dc" stroke-width="1"/>
+          <polygon points="48,24 66,40 80,24" fill="#e7ecf1" stroke="#c9d3dc" stroke-width="1"/>
+          <ellipse cx="94" cy="22" rx="5" ry="3" fill="#a9c4d9"/>
+          <circle cx="60" cy="22" r="1.6" fill="#a9c4d9"/>
+          <circle cx="68" cy="22" r="1.6" fill="#a9c4d9"/>
+          <circle cx="76" cy="22" r="1.6" fill="#a9c4d9"/>
+          <circle cx="84" cy="22" r="1.6" fill="#a9c4d9"/>
+        </svg>
+      </span>
+    </div>
+
+    <div class="road" aria-hidden="true"></div>
+    <div class="car-drive" aria-hidden="true">
+      <span class="car-bounce">
+        <svg viewBox="0 0 100 50" width="72" height="36">
+          <rect x="6" y="26" width="82" height="16" rx="4" fill="var(--trabant)"/>
+          <polygon points="22,26 34,10 66,10 76,26" fill="var(--trabant)"/>
+          <rect x="36" y="13" width="28" height="13" rx="2" fill="var(--sky-b)"/>
+          <circle cx="26" cy="43" r="7" fill="var(--ink)"/>
+          <circle cx="70" cy="43" r="7" fill="var(--ink)"/>
+          <circle cx="26" cy="43" r="3" fill="#ddd"/>
+          <circle cx="70" cy="43" r="3" fill="#ddd"/>
+        </svg>
+      </span>
+    </div>
+
+    <main class="card-frame">
+      <div class="card">
+        <p class="eyebrow">Trieste (TRS) → Zürich (ZRH)</p>
+        <h1>Almost here!</h1>
+
+        <div class="board" id="board">
+          <div class="unit">
+            <div class="tiles" data-unit="days">
+              <div class="tile"><div class="tile-inner"><div class="face front">0</div><div class="face back">0</div></div></div>
+              <div class="tile"><div class="tile-inner"><div class="face front">0</div><div class="face back">0</div></div></div>
+            </div>
+            <span class="label">days</span>
+          </div>
+          <div class="unit">
+            <div class="tiles" data-unit="hours">
+              <div class="tile"><div class="tile-inner"><div class="face front">0</div><div class="face back">0</div></div></div>
+              <div class="tile"><div class="tile-inner"><div class="face front">0</div><div class="face back">0</div></div></div>
+            </div>
+            <span class="label">hours</span>
+          </div>
+          <div class="unit">
+            <div class="tiles" data-unit="minutes">
+              <div class="tile"><div class="tile-inner"><div class="face front">0</div><div class="face back">0</div></div></div>
+              <div class="tile"><div class="tile-inner"><div class="face front">0</div><div class="face back">0</div></div></div>
+            </div>
+            <span class="label">minutes</span>
+          </div>
+          <div class="unit">
+            <div class="tiles" data-unit="seconds">
+              <div class="tile"><div class="tile-inner"><div class="face front">0</div><div class="face back">0</div></div></div>
+              <div class="tile"><div class="tile-inner"><div class="face front">0</div><div class="face back">0</div></div></div>
+            </div>
+            <span class="label">seconds</span>
+          </div>
+        </div>
+
+        <p class="status" id="status">Still on the ground…</p>
+        <p class="caption">Lands in Zürich at 10:05 · + the drive to reach Kristýna in the village</p>
+
+        <p class="done" id="done" hidden>HE'S HERE! 🎉</p>
+      </div>
+    </main>
+
+    <canvas class="confetti" id="confetti" hidden aria-hidden="true"></canvas>
+  </div>
+
+<script>
+  var DEPARTURE = new Date('2026-07-29T06:35:00+02:00');
+  var ARRIVAL   = new Date('2026-07-29T10:05:00+02:00');
+  var TARGET    = new Date('2026-07-29T15:05:00+02:00');
+
+  function pad(n){ return String(n).padStart(2,'0'); }
+
+  var tileGroups = {
+    days: document.querySelectorAll('[data-unit="days"] .tile'),
+    hours: document.querySelectorAll('[data-unit="hours"] .tile'),
+    minutes: document.querySelectorAll('[data-unit="minutes"] .tile'),
+    seconds: document.querySelectorAll('[data-unit="seconds"] .tile')
+  };
+
+  function setTile(tileEl, newVal){
+    var front = tileEl.querySelector('.face.front');
+    var back = tileEl.querySelector('.face.back');
+    if (front.textContent === newVal) return;
+    back.textContent = newVal;
+    tileEl.classList.add('flip');
+    function onEnd(e){
+      if (e.propertyName !== 'transform') return;
+      front.textContent = newVal;
+      tileEl.classList.remove('flip');
+      tileEl.removeEventListener('transitionend', onEnd);
+    }
+    tileEl.addEventListener('transitionend', onEnd);
+  }
+
+  function setUnit(tiles, valueStr){
+    for (var i = 0; i < tiles.length; i++){
+      setTile(tiles[i], valueStr[i]);
+    }
+  }
+
+  var statusEl = document.getElementById('status');
+  var doneEl = document.getElementById('done');
+  var celebrated = false;
+
+  function tick(){
+    var now = new Date();
+    var diff = TARGET - now;
+
+    if (diff <= 0){
+      setUnit(tileGroups.days, '00');
+      setUnit(tileGroups.hours, '00');
+      setUnit(tileGroups.minutes, '00');
+      setUnit(tileGroups.seconds, '00');
+      statusEl.textContent = "He's here! 🎉";
+      doneEl.hidden = false;
+      if (!celebrated){ celebrated = true; launchConfetti(); }
+      return;
+    }
+
+    var totalSeconds = Math.floor(diff / 1000);
+    var days = Math.floor(totalSeconds / 86400);
+    var hours = Math.floor((totalSeconds % 86400) / 3600);
+    var minutes = Math.floor((totalSeconds % 3600) / 60);
+    var seconds = totalSeconds % 60;
+
+    setUnit(tileGroups.days, pad(Math.min(days, 99)));
+    setUnit(tileGroups.hours, pad(hours));
+    setUnit(tileGroups.minutes, pad(minutes));
+    setUnit(tileGroups.seconds, pad(seconds));
+
+    if (now < DEPARTURE) statusEl.textContent = 'Still on the ground, waiting to take off';
+    else if (now < ARRIVAL) statusEl.textContent = 'Flying over the Alps right now!';
+    else statusEl.textContent = "Landed! Just a bit more to reach Kristýna";
+  }
+
+  setInterval(tick, 1000);
+  tick();
+
+  function launchConfetti(){
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var canvas = document.getElementById('confetti');
+    if (reduce){ return; }
+    canvas.hidden = false;
+    var ctx = canvas.getContext('2d');
+    function resize(){ canvas.width = innerWidth; canvas.height = innerHeight; }
+    resize();
+    window.addEventListener('resize', resize);
+
+    var colors = ['#f2b705', '#e8613c', '#ffc93c', '#fff7e6', '#5b7c93'];
+    var particles = [];
+    for (var i = 0; i < 140; i++){
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.3,
+        r: 4 + Math.random() * 5,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        vy: 2 + Math.random() * 3,
+        vx: -1.5 + Math.random() * 3,
+        rot: Math.random() * 360,
+        vr: -6 + Math.random() * 12
+      });
+    }
+
+    var frame = 0;
+    function step(){
+      frame++;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (var i = 0; i < particles.length; i++){
+        var p = particles[i];
+        p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot * Math.PI / 180);
+        ctx.fillStyle = p.c;
+        ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 0.6);
+        ctx.restore();
+      }
+      if (frame < 420) requestAnimationFrame(step);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    step();
+  }
+</script>
+</body>
+</html>
